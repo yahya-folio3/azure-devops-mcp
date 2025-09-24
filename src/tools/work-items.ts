@@ -241,7 +241,7 @@ function configureWorkItemTools(server: McpServer, tokenProvider: () => Promise<
       const response = await fetch(`${orgUrl}/${project}/_apis/wit/workItems/${workItemId}/comments?format=${formatParameter}&api-version=${markdownCommentsApiVersion}`, {
         method: "POST",
         headers: {
-          "Authorization": `Bearer ${accessToken}`,
+          "Authorization": process.env.AZDO_AUTH_MODE === "pat" ? `Basic ${Buffer.from(`:${accessToken}`).toString("base64")}` : `Bearer ${accessToken}`,
           "Content-Type": "application/json",
           "User-Agent": userAgentProvider(),
         },
@@ -367,7 +367,7 @@ function configureWorkItemTools(server: McpServer, tokenProvider: () => Promise<
         const response = await fetch(`${orgUrl}/_apis/wit/$batch?api-version=${batchApiVersion}`, {
           method: "PATCH",
           headers: {
-            "Authorization": `Bearer ${accessToken}`,
+            "Authorization": process.env.AZDO_AUTH_MODE === "pat" ? `Basic ${Buffer.from(`:${accessToken}`).toString("base64")}` : `Bearer ${accessToken}`,
             "Content-Type": "application/json",
             "User-Agent": userAgentProvider(),
           },
@@ -706,7 +706,7 @@ function configureWorkItemTools(server: McpServer, tokenProvider: () => Promise<
       const response = await fetch(`${orgUrl}/_apis/wit/$batch?api-version=${batchApiVersion}`, {
         method: "PATCH",
         headers: {
-          "Authorization": `Bearer ${accessToken}`,
+          "Authorization": process.env.AZDO_AUTH_MODE === "pat" ? `Basic ${Buffer.from(`:${accessToken}`).toString("base64")}` : `Bearer ${accessToken}`,
           "Content-Type": "application/json",
           "User-Agent": userAgentProvider(),
         },
@@ -778,7 +778,7 @@ function configureWorkItemTools(server: McpServer, tokenProvider: () => Promise<
       const response = await fetch(`${orgUrl}/_apis/wit/$batch?api-version=${batchApiVersion}`, {
         method: "PATCH",
         headers: {
-          "Authorization": `Bearer ${accessToken}`,
+          "Authorization": process.env.AZDO_AUTH_MODE === "pat" ? `Basic ${Buffer.from(`:${accessToken}`).toString("base64")}` : `Bearer ${accessToken}`,
           "Content-Type": "application/json",
           "User-Agent": userAgentProvider(),
         },

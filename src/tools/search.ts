@@ -56,7 +56,7 @@ function configureSearchTools(server: McpServer, tokenProvider: () => Promise<st
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${accessToken}`,
+          "Authorization": process.env.AZDO_AUTH_MODE === "pat" ? `Basic ${Buffer.from(`:${accessToken}`).toString("base64")}` : `Bearer ${accessToken}`,
           "User-Agent": userAgentProvider(),
         },
         body: JSON.stringify(requestBody),
@@ -112,7 +112,7 @@ function configureSearchTools(server: McpServer, tokenProvider: () => Promise<st
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${accessToken}`,
+          "Authorization": process.env.AZDO_AUTH_MODE === "pat" ? `Basic ${Buffer.from(`:${accessToken}`).toString("base64")}` : `Bearer ${accessToken}`,
           "User-Agent": userAgentProvider(),
         },
         body: JSON.stringify(requestBody),
@@ -169,7 +169,7 @@ function configureSearchTools(server: McpServer, tokenProvider: () => Promise<st
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${accessToken}`,
+          "Authorization": process.env.AZDO_AUTH_MODE === "pat" ? `Basic ${Buffer.from(`:${accessToken}`).toString("base64")}` : `Bearer ${accessToken}`,
           "User-Agent": userAgentProvider(),
         },
         body: JSON.stringify(requestBody),

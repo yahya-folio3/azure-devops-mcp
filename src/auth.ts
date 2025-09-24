@@ -71,6 +71,15 @@ function createAuthenticator(type: string, tenantId?: string): () => Promise<str
         return result.token;
       };
 
+    case "pat":
+      return async () => {
+        const pat = process.env.AZDO_PAT;
+        if (!pat) {
+          throw new Error("AZDO_PAT is not set. Please set your Personal Access Token in the AZDO_PAT environment variable.");
+        }
+        return pat;
+      };
+
     default:
       const authenticator = new OAuthAuthenticator(tenantId);
       return () => {

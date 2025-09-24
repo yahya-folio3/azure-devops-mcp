@@ -13,10 +13,12 @@ async function getCurrentUserDetails(tokenProvider: () => Promise<string>, conne
   const connection = await connectionProvider();
   const url = `${connection.serverUrl}/_apis/connectionData`;
   const token = await tokenProvider();
+  const authHeader = process.env.AZDO_AUTH_MODE === "pat" ? `Basic ${Buffer.from(`:${token}`).toString("base64")}` : `Bearer ${token}`;
+
   const response = await fetch(url, {
     method: "GET",
     headers: {
-      "Authorization": `Bearer ${token}`,
+      "Authorization": authHeader,
       "Content-Type": "application/json",
       "User-Agent": userAgentProvider(),
     },
@@ -45,7 +47,7 @@ async function searchIdentities(identity: string, tokenProvider: () => Promise<s
 
   const response = await fetch(`${baseUrl}?${params}`, {
     headers: {
-      "Authorization": `Bearer ${token}`,
+      "Authorization": (process.env.AZDO_AUTH_MODE === "pat" ? `Basic ${Buffer.from(`:${token}`).toString("base64")}` : `Bearer ${token}`),
       "Content-Type": "application/json",
       "User-Agent": userAgentProvider(),
     },

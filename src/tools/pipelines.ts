@@ -433,7 +433,7 @@ function configurePipelineTools(server: McpServer, tokenProvider: () => Promise<
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${token}`,
+          "Authorization": process.env.AZDO_AUTH_MODE === "pat" ? `Basic ${Buffer.from(`:${token}`).toString("base64")}` : `Bearer ${token}`,
           "User-Agent": userAgentProvider(),
         },
         body: JSON.stringify(body),

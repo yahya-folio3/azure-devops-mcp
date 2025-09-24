@@ -166,7 +166,7 @@ function configureWikiTools(server: McpServer, tokenProvider: () => Promise<stri
               const restUrl = `${baseUrl}/${resolvedProject}/_apis/wiki/wikis/${resolvedWiki}/pages/${parsed.pageId}?includeContent=true&api-version=7.1`;
               const resp = await fetch(restUrl, {
                 headers: {
-                  "Authorization": `Bearer ${accessToken}`,
+                  "Authorization": (process.env.AZDO_AUTH_MODE === "pat" ? `Basic ${Buffer.from(`:${accessToken}`).toString("base64")}` : `Bearer ${accessToken}`),
                   "User-Agent": userAgentProvider(),
                 },
               });
@@ -240,7 +240,7 @@ function configureWikiTools(server: McpServer, tokenProvider: () => Promise<stri
           const createResponse = await fetch(url, {
             method: "PUT",
             headers: {
-              "Authorization": `Bearer ${accessToken}`,
+              "Authorization": (process.env.AZDO_AUTH_MODE === "pat" ? `Basic ${Buffer.from(`:${accessToken}`).toString("base64")}` : `Bearer ${accessToken}`),
               "Content-Type": "application/json",
               "User-Agent": userAgentProvider(),
             },
@@ -269,7 +269,7 @@ function configureWikiTools(server: McpServer, tokenProvider: () => Promise<stri
               const getResponse = await fetch(url, {
                 method: "GET",
                 headers: {
-                  "Authorization": `Bearer ${accessToken}`,
+                  "Authorization": (process.env.AZDO_AUTH_MODE === "pat" ? `Basic ${Buffer.from(`:${accessToken}`).toString("base64")}` : `Bearer ${accessToken}`),
                   "User-Agent": userAgentProvider(),
                 },
               });
@@ -291,7 +291,7 @@ function configureWikiTools(server: McpServer, tokenProvider: () => Promise<stri
             const updateResponse = await fetch(url, {
               method: "PUT",
               headers: {
-                "Authorization": `Bearer ${accessToken}`,
+                "Authorization": (process.env.AZDO_AUTH_MODE === "pat" ? `Basic ${Buffer.from(`:${accessToken}`).toString("base64")}` : `Bearer ${accessToken}`),
                 "Content-Type": "application/json",
                 "User-Agent": userAgentProvider(),
                 "If-Match": currentEtag,

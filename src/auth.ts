@@ -1,6 +1,10 @@
+
 import { AzureCliCredential, ChainedTokenCredential, DefaultAzureCredential, TokenCredential } from "@azure/identity";
 import { AccountInfo, AuthenticationResult, PublicClientApplication } from "@azure/msal-node";
 import open from "open";
+
+import dotenv from "dotenv";
+dotenv.config();
 
 const scopes = ["499b84ac-1321-427f-aa17-267ca6975798/.default"];
 

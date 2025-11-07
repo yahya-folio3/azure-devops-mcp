@@ -2,9 +2,9 @@
 // Licensed under the MIT License.
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { apiVersion, getEnumKeys, safeEnumConvert } from "../utils.js";
+import { apiVersion, getEnumKeys, mapStringToEnum, safeEnumConvert } from "../utils.js";
 import { WebApi } from "azure-devops-node-api";
-import { BuildQueryOrder, DefinitionQueryOrder } from "azure-devops-node-api/interfaces/BuildInterfaces.js";
+import { BuildQueryOrder, DefinitionQueryOrder, BuildStatus, BuildResult, BuildReason } from "azure-devops-node-api/interfaces/BuildInterfaces.js";
 import { z } from "zod";
 import { StageUpdateType } from "azure-devops-node-api/interfaces/BuildInterfaces.js";
 
@@ -124,9 +124,18 @@ function configurePipelineTools(server: McpServer, tokenProvider: () => Promise<
       minTime: z.coerce.date().optional().describe("Minimum finish time to filter builds"),
       maxTime: z.coerce.date().optional().describe("Maximum finish time to filter builds"),
       requestedFor: z.string().optional().describe("User ID or name who requested the build"),
-      reasonFilter: z.number().optional().describe("Reason filter for the build (see BuildReason enum)"),
-      statusFilter: z.number().optional().describe("Status filter for the build (see BuildStatus enum)"),
-      resultFilter: z.number().optional().describe("Result filter for the build (see BuildResult enum)"),
+      reasonFilter: z
+        .union([z.number(), z.enum(getEnumKeys(BuildReason) as [string, ...string[]])])
+        .optional()
+        .describe("Reason filter for the build (see BuildReason enum)"),
+      statusFilter: z
+        .union([z.number(), z.enum(getEnumKeys(BuildStatus) as [string, ...string[]])])
+        .optional()
+        .describe("Status filter for the build (see BuildStatus enum)"),
+      resultFilter: z
+        .union([z.number(), z.enum(getEnumKeys(BuildResult) as [string, ...string[]])])
+        .optional()
+        .describe('Result filter for the build "case-sensitive" (can be any value from Succeeded, Failed, Canceled or PartiallySucceeded)'),
       tagFilters: z.array(z.string()).optional().describe("Array of tags to filter builds"),
       properties: z.array(z.string()).optional().describe("Array of property names to include in the results"),
       top: z.number().optional().describe("Maximum number of builds to return"),
@@ -168,6 +177,9 @@ function configurePipelineTools(server: McpServer, tokenProvider: () => Promise<
     }) => {
       const connection = await connectionProvider();
       const buildApi = await connection.getBuildApi();
+      const reasonFilterValue = typeof reasonFilter === "number" ? reasonFilter : mapStringToEnum(reasonFilter, BuildReason);
+      const statusFilterValue = typeof statusFilter === "number" ? statusFilter : mapStringToEnum(statusFilter, BuildStatus);
+      const resultFilterValue = typeof resultFilter === "number" ? resultFilter : mapStringToEnum(resultFilter, BuildResult);
       const builds = await buildApi.getBuilds(
         project,
         definitions,
@@ -176,9 +188,9 @@ function configurePipelineTools(server: McpServer, tokenProvider: () => Promise<
         minTime,
         maxTime,
         requestedFor,
-        reasonFilter,
-        statusFilter,
-        resultFilter,
+        reasonFilterValue,
+        statusFilterValue,
+        resultFilterValue,
         tagFilters,
         properties,
         top,
